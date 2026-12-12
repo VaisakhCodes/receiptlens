@@ -1,0 +1,79 @@
+:root {
+  color-scheme: dark;
+  --background: #0d0e11;
+  --panel: #15171c;
+  --border: #262932;
+  --text: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --accent: #e09f3e;
+  --verified: #22c55e;
+  --error: #ef4444;
+  --warning: #f59e0b;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.shell {
+  width: min(100% - 2rem, 36rem);
+  margin: clamp(2rem, 10vh, 6rem) auto;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+header p {
+  margin: 0.5rem 0 0;
+  color: var(--text-secondary);
+}
+
+.status {
+  --status-color: var(--warning);
+
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font: 0.875rem var(--font-mono);
+}
+
+.status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--status-color);
+}
+
+.status[data-state="healthy"] {
+  --status-color: var(--verified);
+}
+
+.status[data-state="unavailable"] {
+  --status-color: var(--error);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status::before {
+    transition: background-color 160ms ease;
+  }
+}
