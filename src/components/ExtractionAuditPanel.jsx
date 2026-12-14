@@ -129,9 +129,7 @@ export default function ExtractionAuditPanel({ bill, onSave, onDiscard }) {
     <form className={'extraction' + (editing ? ' editing' : '')} onSubmit={save}>
       <div className="panel-heading">
         <div className="bill-heading">
-          <div className="eyebrow">{editing ? 'Edit bill' : 'Extracted bill'}
-            {bill.modelUsed && <span className="source">{bill.modelUsed}</span>}
-          </div>
+          <div className="eyebrow">{editing ? 'Edit bill' : 'Extracted bill'}</div>
           <h2>{editing ? (bill.extraction.unreadable ? 'Manual entry' : 'Review fields') : draft.shop}</h2>
         </div>
         {!editing && <button type="button" className="secondary" onClick={() => setEditing(true)}>
