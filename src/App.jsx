@@ -7,17 +7,7 @@ import ExpenseLedger, { useLedger } from './components/ExpenseLedger.jsx';
 import Icon from './components/Icon.jsx';
 
 function Header() {
-  const [status, setStatus] = useState('Checking API');
   const help = useRef(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/health', { signal: controller.signal })
-      .then(response => response.json())
-      .then(data => setStatus(data.ok && data.service === 'receiptlens' ? 'API online' : 'API unavailable'))
-      .catch(() => { if (!controller.signal.aborted) setStatus('API unavailable'); });
-    return () => controller.abort();
-  }, []);
 
   return (
     <header className="masthead" id="top">
@@ -26,9 +16,6 @@ function Header() {
         <a className="wordmark" href="#top" aria-label="ReceiptLens">
           <span className="mark" aria-hidden="true" />ReceiptLens
         </a>
-        <span role="status" title={status} className={'status' + (status === 'API online' ? ' online' : '')}>
-          <span>{status}</span>
-        </span>
         <button className="quiet help" aria-label="How it works" onClick={() => help.current.showModal()}>
           <Icon name="help" /><span>How it works</span>
         </button>
