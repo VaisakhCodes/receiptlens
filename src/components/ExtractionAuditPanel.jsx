@@ -36,9 +36,10 @@ function Audit({ audit, currency, total }) {
   return (
     <section className={'audit ' + (review ? 'review' : 'match')} aria-live="polite">
       <div className="audit-title">
-        <Icon name={review ? 'warning' : 'shield'} size={21} />
         <h3>Cashier math audit</h3>
-        <span className="badge">{review ? 'NEEDS REVIEW' : 'VERIFIED'}</span>
+        <span className="badge"><Icon name={review ? 'warning' : 'verified'} size={16} />
+          {review ? 'Needs review' : 'Verified'}
+        </span>
       </div>
       <div className="comparison">
         <span>Items <b>{money(audit.calculated_items_total, currency)}</b></span>
@@ -125,26 +126,37 @@ export default function ExtractionAuditPanel({ bill, onSave, onDiscard }) {
   }
 
   return (
-    <form className={'panel extraction' + (editing ? ' editing' : '')} onSubmit={save}>
+    <form className={'extraction' + (editing ? ' editing' : '')} onSubmit={save}>
       <div className="panel-heading">
-        <h2><Icon name="receipt" size={21} />{editing ? 'Edit bill' : 'Extracted bill'}</h2>
-        <span className="source">{bill.modelUsed || 'Demo mode'}</span>
+        <div className="bill-heading">
+          <div className="eyebrow">{editing ? 'Edit bill' : 'Extracted bill'}
+            {bill.modelUsed && <span className="source">{bill.modelUsed}</span>}
+          </div>
+          <h2>{editing ? (bill.extraction.unreadable ? 'Manual entry' : 'Review fields') : draft.shop}</h2>
+        </div>
         {!editing && <button type="button" className="secondary" onClick={() => setEditing(true)}>
-          <Icon name="edit" size={15} />Edit Fields
+          <Icon name="edit" size={16} />Edit fields
         </button>}
       </div>
-      <div className="details">
-        <label><span>Shop</span>
-          {editing ? <input value={draft.shop} required aria-invalid={!draft.shop.trim()} onChange={e => change('shop', e.target.value)} /> : draft.shop}
-        </label>
-        <label><span>Date</span>
-          {editing ? <input type="date" value={draft.date} required aria-invalid={!extraction?.date} onChange={e => change('date', e.target.value)} /> : displayDate(draft.date)}
-        </label>
-        <label><span>Currency</span>
-          {editing ? <input value={draft.currency} maxLength={3} aria-invalid={invalidCurrency}
-            onChange={e => change('currency', e.target.value.toUpperCase())} /> : draft.currency}
-        </label>
-      </div>
+      {editing ? (
+        <div className="details">
+          <label>Shop
+            <input value={draft.shop} required aria-invalid={!draft.shop.trim()} onChange={e => change('shop', e.target.value)} />
+          </label>
+          <label>Date
+            <input type="date" value={draft.date} required aria-invalid={!extraction?.date} onChange={e => change('date', e.target.value)} />
+          </label>
+          <label>Currency
+            <input value={draft.currency} maxLength={3} aria-invalid={invalidCurrency}
+              onChange={e => change('currency', e.target.value.toUpperCase())} />
+          </label>
+        </div>
+      ) : (
+        <div className="bill-meta">
+          <time dateTime={draft.date}><Icon name="calendar" size={16} />{displayDate(draft.date)}</time>
+          <span>{draft.currency}</span>
+        </div>
+      )}
 
       {editing && bill.extraction.unreadable && (
         <label className="unreadable">
@@ -157,7 +169,7 @@ export default function ExtractionAuditPanel({ bill, onSave, onDiscard }) {
       {(editing || draft.tax_or_discount_note) && (
         <label className="adjustment">Taxes &amp; discounts
           {editing ? <input value={draft.tax_or_discount_note} placeholder="e.g. GST +5.00; Discount -2.00"
-            onChange={e => change('tax_or_discount_note', e.target.value)} /> : draft.tax_or_discount_note}
+            onChange={e => change('tax_or_discount_note', e.target.value)} /> : <span>{draft.tax_or_discount_note}</span>}
         </label>
       )}
       <label className="total">Printed total
@@ -167,8 +179,8 @@ export default function ExtractionAuditPanel({ bill, onSave, onDiscard }) {
       </label>
       <Audit audit={audit} total={extraction?.total} currency={currency} />
       <div className="actions">
-        <button type="button" className="quiet" onClick={onDiscard}>Discard</button>
-        <button className="primary" disabled={!canSave}><Icon name="check" />Confirm &amp; Save to Ledger</button>
+        <button type="button" className="quiet" onClick={onDiscard}><Icon name="close" size={16} />Discard</button>
+        <button className="primary" disabled={!canSave}>Confirm &amp; save to ledger<Icon name="arrow" size={18} /></button>
       </div>
     </form>
   );

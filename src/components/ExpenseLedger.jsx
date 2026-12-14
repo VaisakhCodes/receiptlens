@@ -107,54 +107,62 @@ export default function ExpenseLedger({ ledger }) {
   const fixed = entries.filter(entry => entry.fixed).length;
 
   return (
-    <section className="panel ledger" id="expenses">
-      <div className="panel-heading">
-        <h2><Icon name="ledger" size={20} />My Expenses</h2>
-        <button className="quiet" onClick={() => {
-          if (window.confirm('Restore the three verified samples and remove edits to demo bills? Uploaded bills will be kept.')) {
-            if (reset()) setExpanded(null);
-          }
-        }}><Icon name="reset" size={15} />Reset Demo Data</button>
+    <section className="ledger" id="expenses" aria-labelledby="ledger-title">
+      <div className="container wrap">
+        <div className="panel-heading">
+          <h2 id="ledger-title">Expense <em>ledger</em></h2>
+          <button className="quiet" onClick={() => {
+            if (window.confirm('Restore the three verified samples and remove edits to demo bills? Uploaded bills will be kept.')) {
+              if (reset()) setExpanded(null);
+            }
+          }}><Icon name="reset" size={15} />Reset demo data</button>
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
+        <div className="statement">
+          <dl className="metrics">
+            <div><dt>Monthly total</dt><dd><MonthlyTotal entries={entries} /></dd></div>
+            <div><dt>Total bills</dt><dd>{entries.length}</dd></div>
+            <div><dt>Verified</dt><dd className="positive">{entries.length - fixed}</dd></div>
+            <div><dt>Reviewed &amp; fixed</dt><dd className="accent">{fixed}</dd></div>
+          </dl>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Shop</th><th>Items</th><th>Status</th><th>Total</th><th aria-label="Actions" /></tr>
+              </thead>
+              <tbody>
+                {entries.map(({ id, extraction: bill, fixed }) => (
+                  <Fragment key={id}>
+                    <tr className="expense-row">
+                      <td>{displayDate(bill.date)}</td>
+                      <td>
+                        <button className="shop-toggle" aria-expanded={expanded === id}
+                          onClick={() => setExpanded(expanded === id ? null : id)}>
+                          <Icon name="down" size={14} />{bill.shop}
+                        </button>
+                      </td>
+                      <td>{bill.items.length}</td>
+                      <td><span className={'badge ' + (fixed ? 'warning' : 'positive')}>{fixed ? 'Fixed' : 'Verified'}</span></td>
+                      <td className="mono">{money(bill.total, bill.currency)}</td>
+                      <td>
+                        <button className="icon-button delete" aria-label={'Delete ' + bill.shop} onClick={() => {
+                          if (window.confirm('Delete this bill from ' + bill.shop + '?')) remove(id);
+                        }}><Icon name="trash" size={16} /></button>
+                      </td>
+                    </tr>
+                    {expanded === id && <tr><td colSpan="6"><Breakdown bill={bill} /></td></tr>}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+            {!entries.length && <p className="empty">Save a receipt to start your ledger.</p>}
+          </div>
+        </div>
+        <footer>
+          <span>Expenses are stored in this browser.</span>
+          <a href="#top">Back to inspector <Icon name="arrow" size={16} /></a>
+        </footer>
       </div>
-      {error && <p className="error" role="alert">{error}</p>}
-      <dl className="metrics">
-        <div><dt>Monthly Total</dt><dd><MonthlyTotal entries={entries} /></dd></div>
-        <div><dt>Total Bills</dt><dd>{entries.length}</dd></div>
-        <div><dt>Verified</dt><dd className="positive">{entries.length - fixed}</dd></div>
-        <div><dt>Reviewed &amp; Fixed</dt><dd className="accent">{fixed}</dd></div>
-      </dl>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Shop</th><th>Items</th><th>Status</th><th>Total</th><th aria-label="Actions" /></tr>
-          </thead>
-          <tbody>
-            {entries.map(({ id, extraction: bill, fixed }) => (
-              <Fragment key={id}>
-                <tr className="expense-row">
-                  <td>{displayDate(bill.date)}</td>
-                  <td>
-                    <button className="shop-toggle" aria-expanded={expanded === id}
-                      onClick={() => setExpanded(expanded === id ? null : id)}>
-                      <Icon name="down" size={14} />{bill.shop}
-                    </button>
-                  </td>
-                  <td>{bill.items.length}</td>
-                  <td><span className={'badge ' + (fixed ? 'warning' : 'positive')}>{fixed ? 'FIXED' : 'VERIFIED'}</span></td>
-                  <td className="mono">{money(bill.total, bill.currency)}</td>
-                  <td>
-                    <button className="icon-button delete" aria-label={'Delete ' + bill.shop} onClick={() => {
-                      if (window.confirm('Delete this bill from ' + bill.shop + '?')) remove(id);
-                    }}><Icon name="trash" size={16} /></button>
-                  </td>
-                </tr>
-                {expanded === id && <tr><td colSpan="6"><Breakdown bill={bill} /></td></tr>}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {!entries.length && <p className="empty">Save a receipt to start your ledger.</p>}
     </section>
   );
 }

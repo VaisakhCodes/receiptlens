@@ -20,11 +20,21 @@ function Header() {
   }, []);
 
   return (
-    <header className="masthead">
+    <header className="masthead" id="top">
+      <a className="skip" href="#inspector">Skip to receipt inspector</a>
       <div className="container">
-        <h1><Icon name="lens" size={29} />ReceiptLens</h1>
-        <span role="status" className={'status' + (status === 'API online' ? ' online' : '')}>{status}</span>
-        <button className="quiet" onClick={() => help.current.showModal()}><Icon name="help" />How it works</button>
+        <a className="wordmark" href="#top" aria-label="ReceiptLens">
+          <span className="mark" aria-hidden="true" />ReceiptLens
+        </a>
+        <span role="status" title={status} className={'status' + (status === 'API online' ? ' online' : '')}>
+          <span>{status}</span>
+        </span>
+        <button className="quiet help" aria-label="How it works" onClick={() => help.current.showModal()}>
+          <Icon name="help" /><span>How it works</span>
+        </button>
+        <a className="ledger-link" href="#expenses" aria-label="Expense ledger">
+          <Icon name="ledger" /><span><span>Expense </span>ledger</span><Icon name="down" size={15} />
+        </a>
         <dialog ref={help} aria-labelledby="help-title">
           <div className="panel-heading">
             <h2 id="help-title">How it works</h2>
@@ -91,23 +101,28 @@ export default function App() {
   return (
     <>
       <Header />
-      <main className="container workspace">
-        <ReceiptUploader source={source} onFile={upload} onSelect={select} />
-        <div className="column" ref={output}>
-          {source?.extraction ? (
-            <ExtractionAuditPanel key={version} bill={source} onDiscard={() => select(null)}
-              onSave={entry => { if (ledger.save(entry)) select(null, 'Bill saved to My Expenses.'); }} />
-          ) : (
-            <section className="panel placeholder">
-              <h2><Icon name="receipt" />Extracted bill</h2>
-              <p role="status" className={failure ? 'error' : source ? 'loading' : ''}>
-                {failure || message || 'Upload a receipt or choose a sample to see its details.'}
-              </p>
-              {source && <button className="secondary" onClick={() => select(null)}>{failure ? 'Dismiss' : 'Cancel'}</button>}
-            </section>
-          )}
-          <ExpenseLedger ledger={ledger} />
-        </div>
+      <main>
+        <section className="hero" id="inspector" data-enter="" aria-labelledby="inspector-title">
+          <div className="container wrap">
+            <ReceiptUploader source={source} onFile={upload} onSelect={select}>
+              <div className="output" ref={output}>
+                {source?.extraction ? (
+                  <ExtractionAuditPanel key={version} bill={source} onDiscard={() => select(null)}
+                    onSave={entry => { if (ledger.save(entry)) select(null, 'Bill saved to the expense ledger.'); }} />
+                ) : (
+                  <section className="placeholder">
+                    <h2><Icon name="receipt" />Extracted bill</h2>
+                    <p role="status" className={failure ? 'error' : source ? 'loading' : ''}>
+                      {failure || message || 'Upload a receipt or choose a sample to see its details.'}
+                    </p>
+                    {source && <button className="secondary" onClick={() => select(null)}>{failure ? 'Dismiss' : 'Cancel'}</button>}
+                  </section>
+                )}
+              </div>
+            </ReceiptUploader>
+          </div>
+        </section>
+        <ExpenseLedger ledger={ledger} />
       </main>
     </>
   );
